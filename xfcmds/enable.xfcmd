@@ -1,0 +1,47 @@
+# xfcmds/enable.xfcmd
+# libon pen / libck pen
+say "Setting up {name}@{version} by {author}"
+say "Needs FSCSS {fscss}. Import: @import((*) from {import})"
+add snippets for helpers
+add snippet pen-draw "pen polyline sketch" as "@arr xs[${1:10, 30, 50, 70, 90}]\n@arr ys[${2:80, 40, 60, 30, 50}]\n.sketch {\n  @pen-points(xs, ys)\n  position: relative;\n  width: 100%;\n  aspect-ratio: 1;\n}\n@pen-polyline(.stroke, xs)\n@pen-dots(.dot-, xs, 8px)"
+add snippet pen-shapes "pen basic shapes" as "@pen-circle(.c1, 30, 40, 10)\n@pen-star(.s1, 70, 35, 18)\n@pen-arrow(.a1, 50, 70, 14)"
+create file "pen-demo/sketch.fscss" with:
+  @import((*) from {import})
+  @pen-sheet()
+  @pen-canvas(.pen-canvas)
+  @arr xs[12, 28, 45, 62, 80, 88]
+  @arr ys[70, 45, 55, 30, 40, 22]
+  @pen-polyline(.stroke, xs)
+  @pen-dots(.dot-, xs, 9px)
+  @pen-grid(.grid, 10)
+  @pen-star(.star, 78, 22, 14)
+  @pen-circle(.orb, 22, 28, 8)
+  .pen-canvas { @pen-points(xs, ys) }
+end
+create file "pen-demo/index.html" with:
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>pen.fscss demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/fscss@1.2.6/runtime.min.js" defer></script>
+    <link type="fscss" href="sketch.fscss">
+  </head>
+  <body>
+    <div class="pen-canvas">
+      <div class="grid"></div>
+      <div class="stroke"></div>
+      <div class="dot-1"></div><div class="dot-2"></div><div class="dot-3"></div>
+      <div class="dot-4"></div><div class="dot-5"></div><div class="dot-6"></div>
+      <div class="star"></div>
+      <div class="orb"></div>
+    </div>
+  </body>
+  </html>
+end
+open file pen-demo/sketch.fscss
+compile
+open file pen-demo/index.html
+show preview
+say "Done. Draw with @pen-points + @pen-polyline, or place @pen-circle / @pen-star."

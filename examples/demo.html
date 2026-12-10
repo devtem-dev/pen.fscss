@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pen.fscss — draw</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fscss@1.2.6/runtime.min.js" defer></script>
+  <style>
+/* ============================================================
+   pen.fscss
+   Pure-CSS drawing primitives for the FSCSS ecosystem
+   Lines · Polylines · Polygons · Circles · Stars · Arrows · Grids
+   No SVG. No canvas. Clip-path + custom properties + @arr.
+   Requires FSCSS ≥ 1.2.3
+   ============================================================ */
+
+/* ---------- Design tokens ---------- */
+@define pen-root(root:root){`
+:@use(root){
+  --pen-paper: #0c0e14;
+  --pen-surface: #141824;
+  --pen-ink: #e8ecff;
+  --pen-ink-dim: rgba(232, 236, 255, 0.35);
+  --pen-accent: #6ee7b7;
+  --pen-accent-2: #67e8f9;
+  --pen-warn: #fbbf24;
+  --pen-danger: #fb7185;
+  --pen-grid: rgba(232, 236, 255, 0.08);
+  --pen-stroke: 2px;
+  --pen-stroke-scale: 0.96;
+  --pen-dot: 8px;
+  --pen-radius: 12px;
+  --pen-font: "Syne", system-ui, sans-serif;
+}
+`}
+
+/* ---------- Canvas / paper ---------- */
+@define pen-canvas(st:.pen-canvas){`
+@use(st){
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1 / 1;
+  background: var(--pen-surface);
+  border: 1px solid var(--pen-grid);
+  border-radius: var(--pen-radius);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+`}
+
+@define pen-paper(st:body){`
+@use(st){
+  min-height: 100vh;
+  margin: 0;
+  background: var(--pen-paper);
+  color: var(--pen-ink);
+  font-family: var(--pen-font);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+`}
+
+/* ---------- Point writers (Cartesian %) ---------- */
+/* Writes --pen-xN / --pen-yN from two parallel numeric arrays (0–100). */
+@define pen-points(xs, ys){`
+inline("
+@arr @use(xs)-i[count(@arr.@use(xs)!.length, 1)]
+empty{ /* preserve */ }
+@arr.@use(xs)-i[]{
+  $i: @arr.@use(xs)-i[];
+  --pen-x$i: @arr.@use(xs)[$i]%;
+  --pen-y$i: @arr.@use(ys)[$i]%;
+}
+")
+`}
+
+/* Single point as custom props on host */
+@define pen-point(st:.pen-point, x:50, y:50, size:8px){`
+@use(st){
+  position: absolute;
+  width: @use(size);
+  height: @use(size);
+  left: calc(@use(x) * 1% - @use(size) / 2);
+  top: calc(@use(y) * 1% - @use(size) / 2);
+  border-radius: 50%;
+  background: var(--pen-ink);
+  box-sizing: border-box;
+}
+`}
+
+/* ---------- Polyline stroke (dual-pass clip-path) ---------- */
+@define pen-polyline(st:.pen-stroke, xs){`
+@use(st){
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  @arr @use(xs)-i[count(@arr.@use(xs)!.length, 1)]
+  @arr @use(xs)-rev[@arr.@use(xs)-i!.reverse]
+  clip-path: polygon(
+    inline("{}
+      @arr.@use(xs)-i[] {
+        $i: @arr.@use(xs)-i[];
+        var(--pen-x$i) var(--pen-y$i),
+      }
+    ")
+    inline("{}
+      @arr.@use(xs)-rev[] {
+        $i: @arr.@use(xs)-rev[];
+        calc(var(--pen-x$i) + var(--pen-stroke))
+        calc(var(--pen-y$i) + var(--pen-stroke)),
+      }
+    ")
+    var(--pen-x1) calc(var(--pen-y1) + var(--pen-stroke))
+  );
+  background: var(--pen-ink);
+}
+`}
+
+/* Closed polygon fill */
+@define pen-polygon-fill(st:.pen-fill, xs){`
+@use(st){
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  @arr @use(xs)-i[count(@arr.@use(xs)!.length, 1)]
+  clip-path: polygon(
+    inline("{}
+      @arr.@use(xs)-i[] {
+        $i: @arr.@use(xs)-i[];
+        var(--pen-x$i) var(--pen-y$i),
+      }
+    ")
+  );
+  background: color-mix(in srgb, var(--pen-accent) 40%, transparent);
+}
+`}
+
+/* Closed polygon stroke ring */
+@define pen-polygon-stroke(st:.pen-ring, xs){`
+@use(st){
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  @arr @use(xs)-i[count(@arr.@use(xs)!.length, 1)]
+  @arr @use(xs)-rev[@arr.@use(xs)-i!.reverse]
+  clip-path: polygon(
+    inline("{}
+      @arr.@use(xs)-i[] {
+        $i: @arr.@use(xs)-i[];
+        var(--pen-x$i) var(--pen-y$i),
+      }
+    ")
+    inline("{}
+      @arr.@use(xs)-rev[] {
+        $i: @arr.@use(xs)-rev[];
+        calc(50% + (var(--pen-x$i) - 50%) * var(--pen-stroke-scale))
+        calc(50% + (var(--pen-y$i) - 50%) * var(--pen-stroke-scale)),
+      }
+    ")
+    var(--pen-x1) var(--pen-y1)
+  );
+  background: var(--pen-ink);
+}
+`}
+
+/* Dots on polyline vertices */
+@define pen-dots(st:.pen-dot-, xs, size:8px){`
+  @arr @use(xs)-i[count(@arr.@use(xs)!.length, 1)]
+  empty{ /* preserve */ }
+  @use(st)@arr.@use(xs)-i[]{
+    $i: @arr.@use(xs)-i[];
+    position: absolute;
+    width: @use(size);
+    height: @use(size);
+    border-radius: 50%;
+    background: var(--pen-accent);
+    border: 2px solid var(--pen-ink);
+    left: calc(var(--pen-x$i) - @use(size) / 2);
+    top: calc(var(--pen-y$i) - @use(size) / 2);
+    box-sizing: border-box;
+    z-index: 2;
+  }
+`}
+
+/* ---------- Circles / ellipses / rects ---------- */
+@define pen-circle(st:.pen-circle, x:50, y:50, r:12){`
+@use(st){
+  position: absolute;
+  width: calc(@use(r) * 2 * 1%);
+  height: calc(@use(r) * 2 * 1%);
+  left: calc(@use(x) * 1% - @use(r) * 1%);
+  top: calc(@use(y) * 1% - @use(r) * 1%);
+  border-radius: 50%;
+  border: var(--pen-stroke) solid var(--pen-ink);
+  background: color-mix(in srgb, var(--pen-accent) 25%, transparent);
+  box-sizing: border-box;
+}
+`}
+
+@define pen-disc(st:.pen-disc, x:50, y:50, r:8){`
+@use(st){
+  position: absolute;
+  width: calc(@use(r) * 2 * 1%);
+  height: calc(@use(r) * 2 * 1%);
+  left: calc(@use(x) * 1% - @use(r) * 1%);
+  top: calc(@use(y) * 1% - @use(r) * 1%);
+  border-radius: 50%;
+  background: var(--pen-ink);
+  box-sizing: border-box;
+}
+`}
+
+@define pen-rect(st:.pen-rect, x:20, y:20, w:60, h:40){`
+@use(st){
+  position: absolute;
+  left: calc(@use(x) * 1%);
+  top: calc(@use(y) * 1%);
+  width: calc(@use(w) * 1%);
+  height: calc(@use(h) * 1%);
+  border: var(--pen-stroke) solid var(--pen-ink);
+  background: color-mix(in srgb, var(--pen-accent-2) 20%, transparent);
+  box-sizing: border-box;
+}
+`}
+
+@define pen-rounded(st:.pen-rounded, x:20, y:20, w:60, h:40, r:12px){`
+@use(st){
+  position: absolute;
+  left: calc(@use(x) * 1%);
+  top: calc(@use(y) * 1%);
+  width: calc(@use(w) * 1%);
+  height: calc(@use(h) * 1%);
+  border-radius: @use(r);
+  border: var(--pen-stroke) solid var(--pen-ink);
+  background: color-mix(in srgb, var(--pen-accent) 18%, transparent);
+  box-sizing: border-box;
+}
+`}
+
+/* ---------- Star (5-point via clip-path; fixed geometry) ---------- */
+@define pen-star(st:.pen-star, x:50, y:50, size:24){`
+@use(st){
+  position: absolute;
+  width: calc(@use(size) * 1%);
+  height: calc(@use(size) * 1%);
+  left: calc(@use(x) * 1% - @use(size) * 0.5%);
+  top: calc(@use(y) * 1% - @use(size) * 0.5%);
+  background: var(--pen-warn);
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+}
+`}
+
+/* ---------- Arrow (chevron / triangle tip) ---------- */
+@define pen-arrow(st:.pen-arrow, x:50, y:50, size:16){`
+@use(st){
+  position: absolute;
+  width: calc(@use(size) * 1%);
+  height: calc(@use(size) * 1%);
+  left: calc(@use(x) * 1% - @use(size) * 0.5%);
+  top: calc(@use(y) * 1% - @use(size) * 0.5%);
+  background: var(--pen-accent-2);
+  clip-path: polygon(0% 20%, 60% 20%, 60% 0%, 100% 50%, 60% 100%, 60% 80%, 0% 80%);
+}
+`}
+
+/* ---------- Grid guides ---------- */
+@define pen-grid(st:.pen-grid, step:10){`
+@use(st){
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--pen-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pen-grid) 1px, transparent 1px);
+  background-size: calc(@use(step) * 1%) calc(@use(step) * 1%);
+  opacity: 0.9;
+}
+`}
+
+/* ---------- Ink helpers ---------- */
+@define pen-ink(st:.pen-layer){`
+@use(st){
+  --pen-ink: var(--pen-ink);
+  color: var(--pen-ink);
+}
+`}
+
+@define pen-stroke-width(w:2px){
+  --pen-stroke: @use(w);
+}
+
+/* ---------- Frame / label ---------- */
+@define pen-label(st:.pen-label){`
+@use(st){
+  position: absolute;
+  font-size: 0.75rem;
+  color: var(--pen-ink-dim);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+`}
+
+/* ---------- Compose: blank sheet ready to draw ---------- */
+@define pen-sheet(){`
+@pen-root()
+@pen-paper(body)
+`}
+
+
+@pen-sheet()
+@pen-canvas(.pen-canvas)
+
+@arr xs[8, 22, 38, 52, 68, 82, 92]
+@arr ys[72, 48, 60, 28, 42, 18, 35]
+@arr trix[20, 50, 80]
+@arr triy[88, 52, 88]
+
+@pen-grid(.grid, 10)
+@pen-polyline(.stroke, xs)
+@pen-dots(.dot-, xs, 9px)
+@pen-polygon-fill(.poly-fill, trix)
+@pen-polygon-stroke(.poly-ring, trix)
+@pen-star(.star, 88, 12, 12)
+@pen-circle(.orb, 14, 16, 7)
+@pen-arrow(.go, 50, 92, 10)
+@pen-rounded(.chip, 8, 88, 22, 8, 8px)
+@pen-label(.caption)
+
+.sketch {
+  @pen-points(xs, ys)
+}
+.poly {
+  @pen-points(trix, triy)
+}
+.stroke {
+  --pen-ink: #67e8f9;
+  --pen-stroke: 3px;
+}
+.poly-fill { --pen-accent: #6ee7b7; }
+.poly-ring { --pen-ink: #a7f3d0; }
+.caption {
+  left: 12px;
+  bottom: 10px;
+}
+h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pen-ink-dim);
+  margin: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
+  max-width: 960px;
+}
+.pen-canvas { width: min(420px, 100%); }
+  </style>
+</head>
+<body>
+  <h1>pen.fscss</h1>
+  <div class="row">
+    <div class="pen-canvas sketch">
+      <div class="grid"></div>
+      <div class="stroke"></div>
+      <div class="dot-1"></div>
+      <div class="dot-2"></div>
+      <div class="dot-3"></div>
+      <div class="dot-4"></div>
+      <div class="dot-5"></div>
+      <div class="dot-6"></div>
+      <div class="dot-7"></div>
+      <div class="star"></div>
+      <div class="orb"></div>
+      <div class="go"></div>
+      <div class="caption">polyline + marks</div>
+    </div>
+    <div class="pen-canvas poly">
+      <div class="grid"></div>
+      <div class="poly-fill"></div>
+      <div class="poly-ring"></div>
+      <div class="chip"></div>
+      <div class="caption">polygon + rounded</div>
+    </div>
+  </div>
+</body>
+</html>

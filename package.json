@@ -1,0 +1,60 @@
+{
+  "name": "pen",
+  "version": "1.0.0",
+  "description": "Pure-CSS drawing primitives for FSCSS \u2014 polylines, polygons, circles, stars, arrows, grids. No SVG, no canvas.",
+  "extension": "fscss",
+  "fscss_version": ">=1.2.3",
+  "blocked_methods": [],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fscss-ttr/pen.fscss"
+  },
+  "file": {
+    "usage": {
+      "directive": "pen-*",
+      "helpers": [
+        "pen-root(root:root)",
+        "pen-canvas(st:.pen-canvas)",
+        "pen-paper(st:body)",
+        "pen-points(xs, ys)",
+        "pen-point(st:.pen-point, x:50, y:50, size:8px)",
+        "pen-polyline(st:.pen-stroke, xs)",
+        "pen-polygon-fill(st:.pen-fill, xs)",
+        "pen-polygon-stroke(st:.pen-ring, xs)",
+        "pen-dots(st:.pen-dot-, xs, size:8px)",
+        "pen-circle(st:.pen-circle, x:50, y:50, r:12)",
+        "pen-disc(st:.pen-disc, x:50, y:50, r:8)",
+        "pen-rect(st:.pen-rect, x:20, y:20, w:60, h:40)",
+        "pen-rounded(st:.pen-rounded, x:20, y:20, w:60, h:40, r:12px)",
+        "pen-star(st:.pen-star, x:50, y:50, size:24)",
+        "pen-arrow(st:.pen-arrow, x:50, y:50, size:16)",
+        "pen-grid(st:.pen-grid, step:10)",
+        "pen-ink(st:.pen-layer)",
+        "pen-stroke-width(w:2px)",
+        "pen-label(st:.pen-label)",
+        "pen-sheet()"
+      ]
+    },
+    "modules": [
+      "./pen.fscss"
+    ],
+    "remote": "./pen.fscss"
+  },
+  "xfcmd": {
+    "enable": "./xfcmds/enable.xfcmd",
+    "disable": "./xfcmds/disable.xfcmd"
+  },
+  "author": {
+    "name": "fscss-ttr"
+  },
+  "keywords": [
+    "fscss",
+    "css",
+    "drawing",
+    "clip-path",
+    "pure-css",
+    "vector",
+    "pen"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,3 @@
+# xfcmds/disable.xfcmd
+say "Disabled {name}. Snippets removed."
+say "Demo folder pen-demo/ was kept."
