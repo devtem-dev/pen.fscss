@@ -1,0 +1,55 @@
+@import((*) from "../pen.fscss") 
+
+@pen-sheet()
+@pen-canvas(.pen-canvas)
+
+@arr xs[8, 22, 38, 52, 68, 82, 92]
+@arr ys[72, 48, 60, 28, 42, 18, 35]
+@arr trix[20, 50, 80]
+@arr triy[88, 52, 88]
+
+@pen-grid(.grid, 10)
+@pen-polyline(.stroke, xs)
+@pen-dots(.dot-, xs, 9px)
+@pen-polygon-fill(.poly-fill, trix)
+@pen-polygon-stroke(.poly-ring, trix)
+@pen-star(.star, 88, 12, 12)
+@pen-circle(.orb, 14, 16, 7)
+@pen-arrow(.go, 50, 92, 10)
+@pen-rounded(.chip, 8, 88, 22, 8, 8px)
+@pen-label(.caption)
+
+.sketch {
+  @pen-points(xs, ys)
+}
+.poly {
+  @pen-points(trix, triy)
+}
+.stroke {
+  --pen-ink: #67e8f9;
+  --pen-stroke: 3px;
+}
+.poly-fill { --pen-accent: #6ee7b7; }
+.poly-ring { --pen-ink: #a7f3d0; }
+.caption {
+  left: 12px;
+  bottom: 10px;
+}
+h1 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pen-ink-dim);
+  margin: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
+  max-width: 960px;
+}
+.pen-canvas { width: min(420px, 100%); }
+ 
