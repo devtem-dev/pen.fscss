@@ -1,7 +1,7 @@
 # pen.fscss
 
 > Pure-CSS drawing for the FSCSS ecosystem.  
-> **No SVG. No canvas.** Clip-path, custom properties, and `@arr` — same architecture as [st-core](https://github.com/devtem-dev/st-core.fscss).
+> **No SVG. No canvas.** Clip-path, custom properties, and `@arr` — same architecture as [st-core](https://github.com/fscss-ttr/st-core.fscss).
 
 **Lines · Polylines · Polygons · Circles · Rects · Stars · Arrows · Grids**
 
