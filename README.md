@@ -1,7 +1,7 @@
 # pen.fscss
 
 > Pure-CSS drawing for the FSCSS ecosystem.  
-> **No SVG. No canvas.** Clip-path, custom properties, and `@arr` — same architecture as [st-core](https://github.com/fscss-ttr/st-core.fscss).
+> **No SVG. No canvas.** Clip-path, custom properties, and `@arr` — same architecture as [st-core](https://github.com/devtem-dev/st-core.fscss).
 
 **Lines · Polylines · Polygons · Circles · Rects · Stars · Arrows · Grids**
 
@@ -24,10 +24,8 @@ st-core draws **data charts**.
 ## Install
 
 ```css
-@import((*) from pen)
-/* or */
-@import((*) from "https://cdn.jsdelivr.net/gh/fscss-ttr/pen.fscss@main/pen.fscss")
-@import((pen-root, pen-canvas, pen-points, pen-polyline) from pen)
+@import((*) from "https://cdn.jsdelivr.net/gh/devtem-dev/pen.fscss@main/pen.fscss")
+@import((pen-root, pen-canvas, pen-points, pen-polyline) from "https://cdn.jsdelivr.net/gh/devtem-dev/pen.fscss@main/pen.fscss")
 ```
 
 ```html
@@ -41,7 +39,7 @@ IDE: `libon pen`
 ## Quick start — polyline sketch
 
 ```css
-@import((*) from pen)
+@import((*) from "https://cdn.jsdelivr.net/gh/devtem-dev/pen.fscss@main/pen.fscss")
 
 @pen-sheet()
 @pen-canvas(.pen-canvas)
@@ -261,7 +259,7 @@ Optional motion:
 No selector collisions (`pen-*` vs `st-*`):
 
 ```css
-@import((*) from pen)
+@import((*) from "https://cdn.jsdelivr.net/gh/devtem-dev/pen.fscss@main/pen.fscss")
 @import((*) from st-core@v2)
 @pen-sheet()
 @st-root()
@@ -280,4 +278,4 @@ Reload / recompile to change arrays — geometry updates with the same DOM.
 
 ## License
 
-MIT · **fscss-ttr**
+MIT · **devtem-dev**
