@@ -7,7 +7,7 @@
   "blocked_methods": [],
   "repository": {
     "type": "git",
-    "url": "https://github.com/fscss-ttr/pen.fscss"
+    "url": "https://github.com/devtem-dev/pen.fscss"
   },
   "file": {
     "usage": {
@@ -45,7 +45,7 @@
     "disable": "./xfcmds/disable.xfcmd"
   },
   "author": {
-    "name": "fscss-ttr"
+    "name": "DevTemple"
   },
   "keywords": [
     "fscss",
